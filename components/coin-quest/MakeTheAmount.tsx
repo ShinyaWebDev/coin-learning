@@ -14,8 +14,8 @@ import type { Denomination, Difficulty, CoinInstance } from './types'
 
 interface Props {
   difficulty: Difficulty
-  onCorrect: () => void
-  onWrong: () => void
+  onCorrect: (denoms?: Denomination[]) => void
+  onWrong: (denoms?: Denomination[]) => void
 }
 
 function generateTarget(difficulty: Difficulty): number {
@@ -78,11 +78,12 @@ export default function MakeTheAmount({ difficulty, onCorrect, onWrong }: Props)
 
   function handleFeedbackDone() {
     setFeedback(null)
+    const usedDenoms = selectedCoins.map((c) => c.denom)
     if (runningTotal === targetCents) {
-      onCorrect()
+      onCorrect(usedDenoms)
       nextQuestion()
     } else {
-      onWrong()
+      onWrong(usedDenoms)
       setChecked(false)
     }
   }

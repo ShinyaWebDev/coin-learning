@@ -6,11 +6,12 @@ import gsap from 'gsap'
 interface Props {
   score: number
   streak: number
+  bestStreak: number
   totalAnswered: number
   onHome: () => void
 }
 
-export default function ScoreBoard({ score, streak, totalAnswered, onHome }: Props) {
+export default function ScoreBoard({ score, streak, bestStreak, totalAnswered, onHome }: Props) {
   const streakRef = useRef<HTMLSpanElement>(null)
   const scoreRef = useRef<HTMLSpanElement>(null)
   const prevStreak = useRef(streak)
@@ -78,6 +79,13 @@ export default function ScoreBoard({ score, streak, totalAnswered, onHome }: Pro
           <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', letterSpacing: 0.5 }}>STREAK</div>
           <span ref={streakRef} style={{ fontSize: 20, fontWeight: 800, color: '#f59e0b' }}>
             🔥 {streak}
+          </span>
+        </div>
+
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', letterSpacing: 0.5 }}>BEST</div>
+          <span style={{ fontSize: 20, fontWeight: 800, color: '#0891b2' }}>
+            🏆 {bestStreak}
           </span>
         </div>
 

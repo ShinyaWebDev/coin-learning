@@ -10,8 +10,8 @@ import type { Denomination, Difficulty } from './types'
 
 interface Props {
   difficulty: Difficulty
-  onCorrect: () => void
-  onWrong: () => void
+  onCorrect: (denoms?: Denomination[]) => void
+  onWrong: (denoms?: Denomination[]) => void
 }
 
 interface ScatteredCoin {
@@ -106,11 +106,12 @@ export default function CountMyCoins({ difficulty, onCorrect, onWrong }: Props) 
 
   function handleFeedbackDone() {
     setFeedback(null)
+    const pileDenoms = coins.map((c) => c.denom)
     if (keypadCents === total) {
-      onCorrect()
+      onCorrect(pileDenoms)
       nextQuestion()
     } else {
-      onWrong()
+      onWrong(pileDenoms)
       setChecked(false)
       setShowAnswer(true)
     }

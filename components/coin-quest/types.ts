@@ -37,7 +37,4 @@ export interface WordProblemData {
 export interface GameState {
   mode: GameMode
   difficulty: Difficulty
-  score: number
-  streak: number
-  totalAnswered: number
 }

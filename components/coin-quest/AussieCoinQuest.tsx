@@ -1,47 +1,70 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import GameModeSelector from './GameModeSelector'
 import ScoreBoard from './ScoreBoard'
 import MakeTheAmount from './MakeTheAmount'
 import ChangePlease from './ChangePlease'
 import CountMyCoins from './CountMyCoins'
-import type { GameMode, Difficulty, GameState } from './types'
+import {
+  applyAnswer,
+  clearProgress,
+  emptyProgress,
+  loadProgress,
+  saveProgress,
+  type PlayableMode,
+  type Progress,
+} from './progress'
+import type { GameMode, Difficulty, GameState, Denomination } from './types'
 
 const INITIAL_STATE: GameState = {
   mode: 'menu',
   difficulty: 'easy',
-  score: 0,
-  streak: 0,
-  totalAnswered: 0,
 }
 
 export default function AussieCoinQuest() {
   const [state, setState] = useState<GameState>(INITIAL_STATE)
+  const [progress, setProgress] = useState<Progress>(emptyProgress)
+  const [loaded, setLoaded] = useState(false)
+
+  // localStorage is browser-only; loading after mount avoids a hydration
+  // mismatch with the server-rendered initial HTML.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time hydration from localStorage
+    setProgress(loadProgress())
+    setLoaded(true)
+  }, [])
+
+  useEffect(() => {
+    if (loaded) saveProgress(progress)
+  }, [progress, loaded])
 
   const handleSelect = useCallback((mode: GameMode, difficulty: Difficulty) => {
-    setState((s) => ({ ...s, mode, difficulty }))
+    setState({ mode, difficulty })
   }, [])
 
-  const handleCorrect = useCallback(() => {
-    setState((s) => ({
-      ...s,
-      score: s.score + (s.streak >= 4 ? 3 : s.streak >= 2 ? 2 : 1),
-      streak: s.streak + 1,
-      totalAnswered: s.totalAnswered + 1,
-    }))
-  }, [])
+  const mode = state.mode
+  const handleCorrect = useCallback(
+    (denoms?: Denomination[]) => {
+      setProgress((p) => applyAnswer(p, mode as PlayableMode, true, denoms))
+    },
+    [mode]
+  )
 
-  const handleWrong = useCallback(() => {
-    setState((s) => ({
-      ...s,
-      streak: 0,
-      totalAnswered: s.totalAnswered + 1,
-    }))
-  }, [])
+  const handleWrong = useCallback(
+    (denoms?: Denomination[]) => {
+      setProgress((p) => applyAnswer(p, mode as PlayableMode, false, denoms))
+    },
+    [mode]
+  )
 
   const handleHome = useCallback(() => {
     setState((s) => ({ ...s, mode: 'menu' }))
+  }, [])
+
+  const handleReset = useCallback(() => {
+    clearProgress()
+    setProgress(emptyProgress())
   }, [])
 
   return (
@@ -57,15 +80,16 @@ export default function AussieCoinQuest() {
       {state.mode === 'menu' ? (
         <GameModeSelector
           onSelect={handleSelect}
-          score={state.score}
-          streak={state.streak}
+          progress={progress}
+          onReset={handleReset}
         />
       ) : (
         <div style={{ maxWidth: 560, margin: '0 auto', padding: '0 8px' }}>
           <ScoreBoard
-            score={state.score}
-            streak={state.streak}
-            totalAnswered={state.totalAnswered}
+            score={progress.score}
+            streak={progress.streak}
+            bestStreak={progress.bestStreak}
+            totalAnswered={progress.totalAnswered}
             onHome={handleHome}
           />
 

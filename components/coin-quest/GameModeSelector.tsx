@@ -3,11 +3,12 @@
 import { useRef, useEffect } from 'react'
 import gsap from 'gsap'
 import type { GameMode, Difficulty } from './types'
+import type { PlayableMode, Progress } from './progress'
 
 interface Props {
   onSelect: (mode: GameMode, difficulty: Difficulty) => void
-  score: number
-  streak: number
+  progress: Progress
+  onReset: () => void
 }
 
 const MODES: Array<{ mode: GameMode; emoji: string; title: string; desc: string; color: string }> = [
@@ -40,7 +41,8 @@ const DIFFICULTIES: Array<{ value: Difficulty; label: string; desc: string }> = 
   { value: 'hard', label: '🔥 Hard', desc: 'Multi-step word problems' },
 ]
 
-export default function GameModeSelector({ onSelect, score, streak }: Props) {
+export default function GameModeSelector({ onSelect, progress, onReset }: Props) {
+  const { score, streak, bestStreak, totalAnswered } = progress
   const containerRef = useRef<HTMLDivElement>(null)
   const selectedMode = useRef<GameMode | null>(null)
   const selectedDiff = useRef<Difficulty>('easy')
@@ -95,7 +97,7 @@ export default function GameModeSelector({ onSelect, score, streak }: Props) {
         <p style={{ color: '#64748b', fontSize: 15 }}>
           Learn Australian money the fun way!
         </p>
-        {score > 0 && (
+        {totalAnswered > 0 && (
           <div
             style={{
               display: 'inline-flex',
@@ -104,10 +106,56 @@ export default function GameModeSelector({ onSelect, score, streak }: Props) {
               background: '#f1f5f9',
               borderRadius: 12,
               padding: '8px 20px',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
             }}
           >
             <span style={{ fontWeight: 700, color: '#7c3aed' }}>⭐ {score} pts</span>
             <span style={{ fontWeight: 700, color: '#f59e0b' }}>🔥 {streak} streak</span>
+            <span style={{ fontWeight: 700, color: '#0891b2' }}>🏆 best {bestStreak}</span>
+          </div>
+        )}
+        {totalAnswered > 0 && (
+          <div style={{ marginTop: 10 }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                gap: 12,
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                fontSize: 12,
+                color: '#64748b',
+                fontWeight: 600,
+              }}
+            >
+              {MODES.map(({ mode, emoji, title }) => {
+                const stat = progress.modes[mode as PlayableMode]
+                if (!stat || stat.total === 0) return null
+                return (
+                  <span key={mode}>
+                    {emoji} {title}: {stat.correct}/{stat.total} (
+                    {Math.round((stat.correct / stat.total) * 100)}%)
+                  </span>
+                )
+              })}
+            </div>
+            <div>
+              <button
+                onClick={onReset}
+                style={{
+                  marginTop: 8,
+                  background: 'none',
+                  border: 'none',
+                  color: '#94a3b8',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                }}
+              >
+                Reset progress
+              </button>
+            </div>
           </div>
         )}
       </div>
