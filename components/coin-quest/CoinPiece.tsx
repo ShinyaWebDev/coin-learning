@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from 'react'
 import gsap from 'gsap'
-import { DENOM_MAP } from './constants'
+import { DENOM_MAP, denomName } from './constants'
 import type { Denomination } from './types'
 
 interface Props {
@@ -30,12 +30,7 @@ export default function CoinPiece({
   removable = false,
   disabled = false,
 }: Props) {
-  const ref = useRef<HTMLDivElement>(null)
-  const info = DENOM_MAP.get(denom)
-  if (!info) return null
-
-  const sz = SIZE_MAP[size]
-  const isNote = info.type === 'note'
+  const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
     if (!animate || !ref.current) return
@@ -45,6 +40,13 @@ export default function CoinPiece({
       { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(1.7)' }
     )
   }, [animate])
+
+  const info = DENOM_MAP.get(denom)
+  if (!info) return null
+
+  const sz = SIZE_MAP[size]
+  const isNote = info.type === 'note'
+  const name = denomName(denom)
 
   function handleClick() {
     if (disabled) return
@@ -76,9 +78,11 @@ export default function CoinPiece({
     alignItems: 'center',
     justifyContent: 'center',
     fontWeight: 700,
+    fontFamily: 'inherit',
     fontSize: size === 'sm' ? 11 : size === 'md' ? 13 : 15,
     position: 'relative',
     flexShrink: 0,
+    padding: 0,
     boxShadow: '0 3px 6px rgba(0,0,0,0.25)',
     transition: 'box-shadow 0.15s',
   }
@@ -97,16 +101,36 @@ export default function CoinPiece({
         borderRadius: '50%',
       }
 
+  // Display-only pieces (scattered piles, reference rows) are images to a
+  // screen reader, not dimmed buttons.
+  if (disabled) {
+    return (
+      <div
+        ref={ref as React.RefObject<HTMLDivElement>}
+        style={shapeStyle}
+        role="img"
+        aria-label={name}
+      >
+        <span aria-hidden="true">{info.label}</span>
+      </div>
+    )
+  }
+
+  const actionLabel = removable ? `Remove ${name} from selection` : `Add ${name}`
+
   return (
-    <div
-      ref={ref}
+    <button
+      type="button"
+      ref={ref as React.RefObject<HTMLButtonElement>}
       style={shapeStyle}
       onClick={handleClick}
-      title={removable ? `Remove ${info.label}` : `Add ${info.label}`}
+      aria-label={actionLabel}
+      title={actionLabel}
     >
-      {info.label}
+      <span aria-hidden="true">{info.label}</span>
       {removable && (
         <span
+          aria-hidden="true"
           style={{
             position: 'absolute',
             top: -8,
@@ -127,6 +151,6 @@ export default function CoinPiece({
           ×
         </span>
       )}
-    </div>
+    </button>
   )
 }

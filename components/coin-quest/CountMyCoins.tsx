@@ -5,7 +5,7 @@ import gsap from 'gsap'
 import CoinPiece from './CoinPiece'
 import FeedbackAnimation from './FeedbackAnimation'
 import MoneyKeypad from './MoneyKeypad'
-import { EASY_DENOMS, ALL_DENOMS, formatCents } from './constants'
+import { EASY_DENOMS, ALL_DENOMS, formatCents, denomName } from './constants'
 import type { Denomination, Difficulty } from './types'
 
 interface Props {
@@ -148,6 +148,10 @@ export default function CountMyCoins({ difficulty, onCorrect, onWrong }: Props) 
       {/* Scattered pile */}
       <div
         ref={pileRef}
+        role="img"
+        aria-label={`A pile of ${coins.length} pieces: ${coins
+          .map((c) => denomName(c.denom))
+          .join(', ')}`}
         style={{
           position: 'relative',
           width: '100%',

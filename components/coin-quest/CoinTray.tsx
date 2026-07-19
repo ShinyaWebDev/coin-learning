@@ -153,6 +153,9 @@ export default function CoinTray({
         </span>
         <div
           ref={totalRef}
+          role="status"
+          aria-live="polite"
+          aria-label={`Running total: ${formatCents(runningTotal)}`}
           style={{ fontWeight: 800, fontSize: 22, color: "#1e293b" }}
         >
           {formatCents(runningTotal)}

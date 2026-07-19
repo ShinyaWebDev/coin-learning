@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import WordProblem from './WordProblem'
 import FeedbackAnimation from './FeedbackAnimation'
 import CoinTray from './CoinTray'
@@ -94,7 +94,9 @@ export default function ChangePlease({ difficulty, onCorrect, onWrong }: Props) 
         {(['keypad', 'coins'] as InputMode[]).map((m) => (
           <button
             key={m}
+            type="button"
             onClick={() => setInputMode(m)}
+            aria-pressed={inputMode === m}
             style={{
               flex: 1,
               padding: '10px',

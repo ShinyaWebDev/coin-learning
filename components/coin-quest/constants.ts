@@ -20,6 +20,13 @@ export const DENOM_MAP = new Map<Denomination, DenomInfo>(
 export const EASY_DENOMS: Denomination[] = [5, 10, 20, 50, 100, 200]
 export const ALL_DENOMS: Denomination[] = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]
 
+export function denomName(denom: Denomination): string {
+  const info = DENOM_MAP.get(denom)
+  const amount =
+    denom < 100 ? `${denom} cents` : `${denom / 100} dollar${denom === 100 ? '' : 's'}`
+  return `${amount} ${info?.type ?? 'coin'}`
+}
+
 export function formatCents(cents: number): string {
   if (cents < 100) return `${cents}c`
   const dollars = Math.floor(cents / 100)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import gsap from 'gsap'
 import type { GameMode, Difficulty } from './types'
 import type { PlayableMode, Progress } from './progress'
@@ -44,8 +44,8 @@ const DIFFICULTIES: Array<{ value: Difficulty; label: string; desc: string }> = 
 export default function GameModeSelector({ onSelect, progress, onReset }: Props) {
   const { score, streak, bestStreak, totalAnswered } = progress
   const containerRef = useRef<HTMLDivElement>(null)
-  const selectedMode = useRef<GameMode | null>(null)
-  const selectedDiff = useRef<Difficulty>('easy')
+  const [selectedMode, setSelectedMode] = useState<GameMode | null>(null)
+  const [selectedDiff, setSelectedDiff] = useState<Difficulty>('easy')
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -56,27 +56,9 @@ export default function GameModeSelector({ onSelect, progress, onReset }: Props)
     )
   }, [])
 
-  function handleModeClick(el: HTMLElement, mode: GameMode) {
-    selectedMode.current = mode
-    document.querySelectorAll('.mode-card').forEach((c) =>
-      (c as HTMLElement).style.setProperty('outline', 'none')
-    )
-    el.style.outline = '3px solid #7c3aed'
-  }
-
-  function handleDiffClick(el: HTMLElement, diff: Difficulty) {
-    selectedDiff.current = diff
-    document.querySelectorAll('.diff-btn').forEach((b) => {
-      ;(b as HTMLElement).style.background = '#f1f5f9'
-      ;(b as HTMLElement).style.color = '#374151'
-    })
-    el.style.background = '#7c3aed'
-    el.style.color = '#fff'
-  }
-
   function handleGo() {
-    if (!selectedMode.current) return
-    onSelect(selectedMode.current, selectedDiff.current)
+    if (!selectedMode) return
+    onSelect(selectedMode, selectedDiff)
   }
 
   return (
@@ -163,19 +145,25 @@ export default function GameModeSelector({ onSelect, progress, onReset }: Props)
       {/* Mode cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
         {MODES.map(({ mode, emoji, title, desc, color }) => (
-          <div
+          <button
             key={mode}
+            type="button"
             className="mode-card"
-            onClick={(e) => handleModeClick(e.currentTarget, mode)}
+            onClick={() => setSelectedMode(mode)}
+            aria-pressed={selectedMode === mode}
             style={{
               background: '#fff',
               border: '2px solid #e2e8f0',
+              outline: selectedMode === mode ? '3px solid #7c3aed' : undefined,
               borderRadius: 16,
               padding: '16px 20px',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: 16,
+              width: '100%',
+              textAlign: 'left',
+              fontFamily: 'inherit',
               transition: 'transform 0.15s, box-shadow 0.15s',
               boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
             }}
@@ -189,6 +177,7 @@ export default function GameModeSelector({ onSelect, progress, onReset }: Props)
             }}
           >
             <div
+              aria-hidden="true"
               style={{
                 width: 52,
                 height: 52,
@@ -207,7 +196,7 @@ export default function GameModeSelector({ onSelect, progress, onReset }: Props)
               <div style={{ fontWeight: 700, fontSize: 17, color: '#1e293b' }}>{title}</div>
               <div style={{ fontSize: 13, color: '#64748b' }}>{desc}</div>
             </div>
-          </div>
+          </button>
         ))}
       </div>
 
@@ -220,18 +209,21 @@ export default function GameModeSelector({ onSelect, progress, onReset }: Props)
           {DIFFICULTIES.map(({ value, label, desc }) => (
             <button
               key={value}
+              type="button"
               className="diff-btn"
-              onClick={(e) => handleDiffClick(e.currentTarget, value)}
+              onClick={() => setSelectedDiff(value)}
+              aria-pressed={selectedDiff === value}
               title={desc}
               style={{
                 flex: 1,
                 padding: '10px 4px',
                 borderRadius: 12,
                 border: '2px solid #e2e8f0',
-                background: value === 'easy' ? '#7c3aed' : '#f1f5f9',
-                color: value === 'easy' ? '#fff' : '#374151',
+                background: selectedDiff === value ? '#7c3aed' : '#f1f5f9',
+                color: selectedDiff === value ? '#fff' : '#374151',
                 fontWeight: 700,
                 fontSize: 13,
+                fontFamily: 'inherit',
                 cursor: 'pointer',
               }}
             >
@@ -243,22 +235,27 @@ export default function GameModeSelector({ onSelect, progress, onReset }: Props)
 
       {/* Go button */}
       <button
+        type="button"
         onClick={handleGo}
+        disabled={!selectedMode}
         style={{
           width: '100%',
           padding: '16px',
           borderRadius: 16,
           border: 'none',
-          background: 'linear-gradient(135deg, #7c3aed, #4f46e5)',
-          color: '#fff',
+          background: selectedMode
+            ? 'linear-gradient(135deg, #7c3aed, #4f46e5)'
+            : '#e2e8f0',
+          color: selectedMode ? '#fff' : '#94a3b8',
           fontSize: 18,
           fontWeight: 800,
-          cursor: 'pointer',
-          boxShadow: '0 4px 16px rgba(124,58,237,0.4)',
+          fontFamily: 'inherit',
+          cursor: selectedMode ? 'pointer' : 'not-allowed',
+          boxShadow: selectedMode ? '0 4px 16px rgba(124,58,237,0.4)' : 'none',
           letterSpacing: 0.5,
         }}
       >
-        Let&apos;s Go! 🚀
+        {selectedMode ? "Let's Go! 🚀" : 'Pick a game first ↑'}
       </button>
     </div>
   )

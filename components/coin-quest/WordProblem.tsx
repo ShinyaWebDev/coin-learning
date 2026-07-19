@@ -3,7 +3,6 @@
 import { useRef, useEffect } from 'react'
 import gsap from 'gsap'
 import CoinPiece from './CoinPiece'
-import { DENOM_MAP, formatCents } from './constants'
 import type { Denomination } from './types'
 
 interface Props {

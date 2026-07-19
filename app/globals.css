@@ -24,3 +24,9 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Keyboard-visible focus ring for all interactive elements */
+:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 2px;
+}

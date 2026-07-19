@@ -96,6 +96,8 @@ export default function FeedbackAnimation({ type, message, onDone }: Props) {
   return (
     <div
       ref={overlayRef}
+      role="status"
+      aria-live="assertive"
       style={{
         position: 'fixed',
         inset: 0,

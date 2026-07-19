@@ -14,18 +14,22 @@ const MAX_DIGITS = 5 // up to $999.99
 
 export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: Props) {
   const [digits, setDigits] = useState('')
+  const [prevResetSignal, setPrevResetSignal] = useState(resetSignal)
   const displayRef = useRef<HTMLDivElement>(null)
+
+  // Reset when the parent bumps resetSignal — adjust-state-during-render
+  // pattern, so no effect and no extra committed render with stale digits.
+  if (resetSignal !== prevResetSignal) {
+    setPrevResetSignal(resetSignal)
+    setDigits('')
+  }
 
   const cents = digits === '' ? 0 : parseInt(digits, 10)
 
   useEffect(() => {
-    setDigits('')
-    onValue(0)
-  }, [resetSignal])
-
-  useEffect(() => {
     onValue(cents)
-  }, [digits])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- notify parent only when the value changes
+  }, [cents])
 
   function pulse() {
     if (!displayRef.current) return
@@ -64,6 +68,7 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
     border: '2px solid #e2e8f0',
     fontSize: 24,
     fontWeight: 700,
+    fontFamily: 'inherit',
     cursor: disabled ? 'not-allowed' : 'pointer',
     userSelect: 'none',
     background: disabled ? '#f1f5f9' : '#fff',
@@ -100,6 +105,9 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
       >
         <span style={{ fontSize: 13, fontWeight: 700, color: '#94a3b8' }}>YOUR ANSWER</span>
         <span
+          role="status"
+          aria-live="polite"
+          aria-label={digits === '' ? 'No answer entered' : `Your answer: ${display}`}
           style={{
             fontSize: 32,
             fontWeight: 900,
@@ -118,7 +126,10 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
             return (
               <button
                 key="clear"
-                onPointerDown={pressClear}
+                type="button"
+                onClick={pressClear}
+                disabled={disabled}
+                aria-label="Clear answer"
                 style={{ ...btnBase, background: disabled ? '#f1f5f9' : '#fef9c3', color: '#92400e', fontSize: 18 }}
               >
                 CLR
@@ -129,7 +140,10 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
             return (
               <button
                 key="back"
-                onPointerDown={pressBackspace}
+                type="button"
+                onClick={pressBackspace}
+                disabled={disabled}
+                aria-label="Delete last digit"
                 style={{ ...btnBase, background: disabled ? '#f1f5f9' : '#fee2e2', color: '#b91c1c', fontSize: 22 }}
               >
                 ⌫
@@ -139,7 +153,9 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
           return (
             <button
               key={key}
-              onPointerDown={() => pressDigit(key)}
+              type="button"
+              onClick={() => pressDigit(key)}
+              disabled={disabled}
               style={btnBase}
             >
               {key}
