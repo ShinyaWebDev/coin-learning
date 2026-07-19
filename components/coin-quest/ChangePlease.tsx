@@ -5,7 +5,8 @@ import WordProblem from './WordProblem'
 import FeedbackAnimation from './FeedbackAnimation'
 import CoinTray from './CoinTray'
 import MoneyKeypad from './MoneyKeypad'
-import { WORD_PROBLEM_TEMPLATES, formatCents } from './constants'
+import { formatCents } from './constants'
+import { generateProblem } from './generators'
 import type { Difficulty, CoinInstance, WordProblemData, Denomination } from './types'
 
 interface Props {
@@ -15,13 +16,6 @@ interface Props {
 }
 
 let instanceCounter = 0
-
-function generateProblem(difficulty: Difficulty): WordProblemData {
-  const template = WORD_PROBLEM_TEMPLATES[
-    Math.floor(Math.random() * WORD_PROBLEM_TEMPLATES.length)
-  ]
-  return template(difficulty)
-}
 
 type InputMode = 'keypad' | 'coins'
 

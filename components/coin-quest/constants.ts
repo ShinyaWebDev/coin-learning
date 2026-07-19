@@ -60,7 +60,9 @@ export const WORD_PROBLEM_TEMPLATES: Array<(difficulty: Difficulty) => WordProbl
     const qty = d === 'easy' ? rand(1, 3, 1) : rand(2, 5, 1)
     const price = rand(priceRange[0], priceRange[1])
     const total = roundToNearest5(price * qty)
-    const paid = d === 'easy' ? 100 : d === 'medium' ? 200 : 500
+    const base = d === 'easy' ? 100 : d === 'medium' ? 200 : 500
+    // Payment must always cover the purchase — bump to the next note if needed
+    const paid = [base, 100, 200, 500, 1000, 2000, 5000].find((p) => p >= total) ?? 5000
     const change = paid - total
     return {
       text: `${name} buys ${qty} ${item}${qty > 1 ? 's' : ''} at ${formatCents(price)} each at the ${pick(SHOPS)}. ${name} pays ${formatCents(paid)}. How much change does ${name} get?`,

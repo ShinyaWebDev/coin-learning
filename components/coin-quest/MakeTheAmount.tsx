@@ -4,34 +4,14 @@ import { useState, useCallback } from 'react'
 import CoinTray from './CoinTray'
 import TargetDisplay from './TargetDisplay'
 import FeedbackAnimation from './FeedbackAnimation'
-import {
-  EASY_DENOMS,
-  ALL_DENOMS,
-  roundToNearest5,
-  formatCents,
-} from './constants'
+import { EASY_DENOMS, ALL_DENOMS, formatCents } from './constants'
+import { generateTarget } from './generators'
 import type { Denomination, Difficulty, CoinInstance } from './types'
 
 interface Props {
   difficulty: Difficulty
   onCorrect: (denoms?: Denomination[]) => void
   onWrong: (denoms?: Denomination[]) => void
-}
-
-function generateTarget(difficulty: Difficulty): number {
-  if (difficulty === 'easy') {
-    const denoms: Denomination[] = [5, 10, 20, 50, 100, 200]
-    const count = 2 + Math.floor(Math.random() * 3)
-    let total = 0
-    for (let i = 0; i < count; i++) {
-      total += denoms[Math.floor(Math.random() * denoms.length)]
-    }
-    return Math.min(total, 500)
-  }
-  if (difficulty === 'medium') {
-    return roundToNearest5(50 + Math.floor(Math.random() * 451))
-  }
-  return roundToNearest5(100 + Math.floor(Math.random() * 4901))
 }
 
 let instanceCounter = 0
