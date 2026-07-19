@@ -121,6 +121,7 @@ export default function AussieCoinQuest() {
               difficulty={state.difficulty}
               onCorrect={handleCorrect}
               onWrong={handleWrong}
+              denomStats={progress.denoms}
             />
           )}
           {state.mode === 'change-please' && (
@@ -135,6 +136,7 @@ export default function AussieCoinQuest() {
               difficulty={state.difficulty}
               onCorrect={handleCorrect}
               onWrong={handleWrong}
+              denomStats={progress.denoms}
             />
           )}
         </div>

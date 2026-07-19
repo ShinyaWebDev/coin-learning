@@ -1,5 +1,8 @@
 import { EASY_DENOMS, ALL_DENOMS, roundToNearest5, WORD_PROBLEM_TEMPLATES } from './constants'
 import type { Denomination, Difficulty, WordProblemData } from './types'
+import type { Progress } from './progress'
+
+export type DenomStats = Progress['denoms']
 
 export interface ScatteredCoin {
   id: string
@@ -7,6 +10,55 @@ export interface ScatteredCoin {
   x: number
   y: number
   rotation: number
+}
+
+// A denomination the learner always gets right keeps weight 1; one they
+// always get wrong is 3× as likely to appear, pulling practice toward
+// weak spots without ever excluding the rest.
+export function denomWeights(pool: Denomination[], stats?: DenomStats): number[] {
+  return pool.map((d) => {
+    const s = stats?.[d]
+    if (!s || s.total === 0) return 1
+    const errorRate = (s.total - s.correct) / s.total
+    return 1 + 2 * errorRate
+  })
+}
+
+function weightedPick<T>(items: T[], weights: number[]): T {
+  const totalWeight = weights.reduce((a, b) => a + b, 0)
+  let r = Math.random() * totalWeight
+  for (let i = 0; i < items.length; i++) {
+    r -= weights[i]
+    if (r <= 0) return items[i]
+  }
+  return items[items.length - 1]
+}
+
+// Greedy largest-first; AUD denominations are canonical, so this is optimal
+export function makeChangeBreakdown(
+  cents: number,
+  pool: Denomination[] = ALL_DENOMS
+): Denomination[] {
+  const sorted = [...pool].sort((a, b) => b - a)
+  const out: Denomination[] = []
+  let left = cents
+  for (const d of sorted) {
+    while (left >= d) {
+      out.push(d)
+      left -= d
+    }
+  }
+  return out
+}
+
+export function groupDenoms(
+  denoms: Denomination[]
+): Array<{ denom: Denomination; count: number; subtotal: number }> {
+  const counts = new Map<Denomination, number>()
+  for (const d of denoms) counts.set(d, (counts.get(d) ?? 0) + 1)
+  return [...counts.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([denom, count]) => ({ denom, count, subtotal: denom * count }))
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -22,8 +74,12 @@ function shuffle<T>(arr: T[]): T[] {
 // own roughly-square cell, then jitter within the cell — this keeps the
 // scattered-pile look while guaranteeing coins can't stack directly on top
 // of each other and hide the denomination underneath.
-export function generatePile(difficulty: Difficulty): { coins: ScatteredCoin[]; total: number } {
+export function generatePile(
+  difficulty: Difficulty,
+  stats?: DenomStats
+): { coins: ScatteredCoin[]; total: number } {
   const pool = difficulty === 'easy' ? EASY_DENOMS : ALL_DENOMS
+  const weights = denomWeights(pool, stats)
   const count =
     difficulty === 'easy'
       ? 3 + Math.floor(Math.random() * 3)
@@ -39,7 +95,7 @@ export function generatePile(difficulty: Difficulty): { coins: ScatteredCoin[]; 
   const coins: ScatteredCoin[] = []
   let total = 0
   for (let i = 0; i < count; i++) {
-    const denom = pool[Math.floor(Math.random() * pool.length)]
+    const denom = weightedPick(pool, weights)
     const row = Math.floor(cells[i] / cols)
     const col = cells[i] % cols
     const cellW = 100 / cols
@@ -59,13 +115,14 @@ export function generatePile(difficulty: Difficulty): { coins: ScatteredCoin[]; 
   return { coins, total }
 }
 
-export function generateTarget(difficulty: Difficulty): number {
+export function generateTarget(difficulty: Difficulty, stats?: DenomStats): number {
   if (difficulty === 'easy') {
     const denoms: Denomination[] = [5, 10, 20, 50, 100, 200]
+    const weights = denomWeights(denoms, stats)
     const count = 2 + Math.floor(Math.random() * 3)
     let total = 0
     for (let i = 0; i < count; i++) {
-      total += denoms[Math.floor(Math.random() * denoms.length)]
+      total += weightedPick(denoms, weights)
     }
     return Math.min(total, 500)
   }

@@ -5,18 +5,19 @@ import gsap from 'gsap'
 import CoinPiece from './CoinPiece'
 import FeedbackAnimation from './FeedbackAnimation'
 import MoneyKeypad from './MoneyKeypad'
-import { formatCents, denomName } from './constants'
-import { generatePile } from './generators'
+import { formatCents, denomName, DENOM_MAP } from './constants'
+import { generatePile, groupDenoms, type DenomStats } from './generators'
 import type { Denomination, Difficulty } from './types'
 
 interface Props {
   difficulty: Difficulty
   onCorrect: (denoms?: Denomination[]) => void
   onWrong: (denoms?: Denomination[]) => void
+  denomStats?: DenomStats
 }
 
-export default function CountMyCoins({ difficulty, onCorrect, onWrong }: Props) {
-  const [{ coins, total }, setPile] = useState(() => generatePile(difficulty))
+export default function CountMyCoins({ difficulty, onCorrect, onWrong, denomStats }: Props) {
+  const [{ coins, total }, setPile] = useState(() => generatePile(difficulty, denomStats))
   const [keypadCents, setKeypadCents] = useState(0)
   const [resetSignal, setResetSignal] = useState(0)
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null)
@@ -61,7 +62,7 @@ export default function CountMyCoins({ difficulty, onCorrect, onWrong }: Props) 
   }
 
   function nextQuestion() {
-    setPile(generatePile(difficulty))
+    setPile(generatePile(difficulty, denomStats))
     setKeypadCents(0)
     setResetSignal((n) => n + 1)
     setChecked(false)
@@ -130,13 +131,33 @@ export default function CountMyCoins({ difficulty, onCorrect, onWrong }: Props) 
             borderRadius: 14,
             padding: '12px 16px',
             marginBottom: 14,
-            fontSize: 15,
-            fontWeight: 700,
+            fontSize: 14,
+            fontWeight: 600,
             color: '#1d4ed8',
-            textAlign: 'center',
           }}
         >
-          💡 The total is {formatCents(total)}
+          <p style={{ fontWeight: 800, marginBottom: 6 }}>💡 Let&apos;s count it together:</p>
+          {groupDenoms(coins.map((c) => c.denom)).map(({ denom, count, subtotal }) => (
+            <div key={denom} style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>
+                {count} × {DENOM_MAP.get(denom)?.label}
+              </span>
+              <span>{formatCents(subtotal)}</span>
+            </div>
+          ))}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              borderTop: '2px solid #bfdbfe',
+              marginTop: 6,
+              paddingTop: 6,
+              fontWeight: 800,
+            }}
+          >
+            <span>Total</span>
+            <span>{formatCents(total)}</span>
+          </div>
         </div>
       )}
 
