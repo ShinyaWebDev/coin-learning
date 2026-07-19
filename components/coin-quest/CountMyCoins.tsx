@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import gsap from 'gsap'
 import CoinPiece from './CoinPiece'
-import FeedbackAnimation from './FeedbackAnimation'
+import FeedbackAnimation from '@/components/shared/FeedbackAnimation'
 import MoneyKeypad from './MoneyKeypad'
 import { formatCents, denomName, DENOM_MAP } from './constants'
 import { generatePile, groupDenoms, type DenomStats } from './generators'

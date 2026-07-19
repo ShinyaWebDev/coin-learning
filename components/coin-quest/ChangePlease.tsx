@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import WordProblem from './WordProblem'
-import FeedbackAnimation from './FeedbackAnimation'
+import FeedbackAnimation from '@/components/shared/FeedbackAnimation'
 import CoinTray from './CoinTray'
 import MoneyKeypad from './MoneyKeypad'
 import { formatCents } from './constants'

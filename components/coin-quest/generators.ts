@@ -2,7 +2,7 @@ import { EASY_DENOMS, ALL_DENOMS, roundToNearest5, WORD_PROBLEM_TEMPLATES } from
 import type { Denomination, Difficulty, WordProblemData } from './types'
 import type { Progress } from './progress'
 
-export type DenomStats = Progress['denoms']
+export type DenomStats = Progress['skills']
 
 export interface ScatteredCoin {
   id: string

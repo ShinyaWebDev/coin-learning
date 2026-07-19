@@ -31,6 +31,15 @@ async function typeAmount(page: Page, cents: number) {
 
 const feedback = (page: Page) => page.locator('[role="status"][aria-live="assertive"]')
 
+test('hub page lists subjects and links to Coin Quest', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle('Homework Helper')
+  await expect(page.getByText('COMING SOON')).toBeVisible()
+  await page.getByRole('link', { name: /Aussie Coin Quest/ }).click()
+  await expect(page).toHaveURL(/\/coin-quest$/)
+  await expect(page.getByRole('heading', { name: 'Aussie Coin Quest' })).toBeVisible()
+})
+
 test('Count My Coins: computes pile total from its description and wins', async ({ page }) => {
   await startGame(page, 'Count My Coins')
   const pileLabel = await page

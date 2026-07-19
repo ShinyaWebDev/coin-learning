@@ -47,10 +47,10 @@ describe('applyAnswer', () => {
   it('tallies each denomination once per question even when repeated in the pile', () => {
     let p = emptyProgress()
     p = applyAnswer(p, 'count-coins', false, [20, 20, 20, 100])
-    expect(p.denoms[20]).toEqual({ correct: 0, total: 1 })
-    expect(p.denoms[100]).toEqual({ correct: 0, total: 1 })
+    expect(p.skills[20]).toEqual({ correct: 0, total: 1 })
+    expect(p.skills[100]).toEqual({ correct: 0, total: 1 })
     p = applyAnswer(p, 'count-coins', true, [20])
-    expect(p.denoms[20]).toEqual({ correct: 1, total: 2 })
+    expect(p.skills[20]).toEqual({ correct: 1, total: 2 })
   })
 
   it('does not mutate the input progress', () => {
@@ -87,19 +87,32 @@ describe('parseProgress', () => {
       bestStreak: 2,
       totalAnswered: 3,
       modes: { 'count-coins': { correct: 1, total: 2 }, 'make-amount': 'bogus' },
-      denoms: { '20': { correct: 1, total: 1 }, '50': null },
+      skills: { '20': { correct: 1, total: 1 }, '50': null },
     })
     const p = parseProgress(raw)
     expect(p.modes['count-coins']).toEqual({ correct: 1, total: 2 })
     expect(p.modes['make-amount']).toBeUndefined()
-    expect(p.denoms[20]).toEqual({ correct: 1, total: 1 })
-    expect(p.denoms[50]).toBeUndefined()
+    expect(p.skills[20]).toEqual({ correct: 1, total: 1 })
+    expect(p.skills[50]).toBeUndefined()
   })
 
-  it('tolerates missing modes/denoms maps', () => {
+  it('migrates the legacy denoms field into skills', () => {
+    const legacy = JSON.stringify({
+      score: 4,
+      streak: 2,
+      bestStreak: 3,
+      totalAnswered: 5,
+      modes: { 'count-coins': { correct: 3, total: 5 } },
+      denoms: { '100': { correct: 2, total: 3 } },
+    })
+    const p = parseProgress(legacy)
+    expect(p.skills[100]).toEqual({ correct: 2, total: 3 })
+  })
+
+  it('tolerates missing modes/skills maps', () => {
     const p = parseProgress('{"score":2,"streak":1,"bestStreak":1,"totalAnswered":2}')
     expect(p.score).toBe(2)
     expect(p.modes).toEqual({})
-    expect(p.denoms).toEqual({})
+    expect(p.skills).toEqual({})
   })
 })

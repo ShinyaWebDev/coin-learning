@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import GameModeSelector from './GameModeSelector'
-import ScoreBoard from './ScoreBoard'
+import ScoreBoard from '@/components/shared/ScoreBoard'
 import MakeTheAmount from './MakeTheAmount'
 import ChangePlease from './ChangePlease'
 import CountMyCoins from './CountMyCoins'
@@ -100,7 +100,7 @@ export default function AussieCoinQuest() {
               difficulty={state.difficulty}
               onCorrect={handleCorrect}
               onWrong={handleWrong}
-              denomStats={progress.denoms}
+              denomStats={progress.skills}
             />
           )}
           {state.mode === 'change-please' && (
@@ -115,7 +115,7 @@ export default function AussieCoinQuest() {
               difficulty={state.difficulty}
               onCorrect={handleCorrect}
               onWrong={handleWrong}
-              denomStats={progress.denoms}
+              denomStats={progress.skills}
             />
           )}
         </div>

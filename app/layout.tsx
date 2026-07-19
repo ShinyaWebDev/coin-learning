@@ -13,8 +13,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Aussie Coin Quest",
-  description: "Learn Australian money the fun way — coin counting games for kids",
+  title: {
+    default: "Homework Helper",
+    template: "%s — Homework Helper",
+  },
+  description: "Fun practice games for kids — money, maths and more",
 };
 
 export default function RootLayout({

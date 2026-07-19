@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react'
 import CoinTray from './CoinTray'
 import TargetDisplay from './TargetDisplay'
-import FeedbackAnimation from './FeedbackAnimation'
+import FeedbackAnimation from '@/components/shared/FeedbackAnimation'
 import { EASY_DENOMS, ALL_DENOMS, formatCents, DENOM_MAP } from './constants'
 import { generateTarget, makeChangeBreakdown, type DenomStats } from './generators'
 import type { Denomination, Difficulty, CoinInstance } from './types'
