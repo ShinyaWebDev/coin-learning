@@ -1,18 +1,18 @@
-'use client'
+"use client";
 
-import { useRef, useEffect } from 'react'
-import gsap from 'gsap'
-import CoinPiece from './CoinPiece'
-import { DENOMS, formatCents } from './constants'
-import type { Denomination, CoinInstance } from './types'
+import { useRef, useEffect } from "react";
+import gsap from "gsap";
+import CoinPiece from "./CoinPiece";
+import { DENOMS, formatCents } from "./constants";
+import type { Denomination, CoinInstance } from "./types";
 
 interface Props {
-  availableDenoms: Denomination[]
-  selectedCoins: CoinInstance[]
-  onAdd: (denom: Denomination) => void
-  onRemove: (id: string) => void
-  runningTotal: number
-  targetCents: number
+  availableDenoms: Denomination[];
+  selectedCoins: CoinInstance[];
+  onAdd: (denom: Denomination) => void;
+  onRemove: (id: string) => void;
+  runningTotal: number;
+  targetCents: number;
 }
 
 export default function CoinTray({
@@ -23,28 +23,30 @@ export default function CoinTray({
   runningTotal,
   targetCents,
 }: Props) {
-  const totalRef = useRef<HTMLDivElement>(null)
-  const prevTotal = useRef(runningTotal)
+  const totalRef = useRef<HTMLDivElement>(null);
+  const prevTotal = useRef(runningTotal);
 
   useEffect(() => {
-    if (!totalRef.current || prevTotal.current === runningTotal) return
+    if (!totalRef.current || prevTotal.current === runningTotal) return;
     gsap.fromTo(
       totalRef.current,
       {
         scale: 1.3,
-        color: runningTotal === targetCents ? '#16a34a' : '#2563eb',
+        color: runningTotal === targetCents ? "#16a34a" : "#2563eb",
       },
       {
         scale: 1,
-        color: '#1e293b',
+        color: "#1e293b",
         duration: 0.4,
-        ease: 'elastic.out(1, 0.5)',
-      }
-    )
-    prevTotal.current = runningTotal
-  }, [runningTotal, targetCents])
+        ease: "elastic.out(1, 0.5)",
+      },
+    );
+    prevTotal.current = runningTotal;
+  }, [runningTotal, targetCents]);
 
-  const denomsToShow = DENOMS.filter((d) => availableDenoms.includes(d.valueCents as Denomination))
+  const denomsToShow = DENOMS.filter((d) =>
+    availableDenoms.includes(d.valueCents as Denomination),
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -88,10 +90,11 @@ export default function CoinTray({
           )}
         </div>
       </div>
-
       {/* Running total */}
       <div className="flex items-center justify-between rounded-xl border-2 border-slate-200 bg-slate-50 px-4 py-2.5">
-        <span className="text-[15px] font-semibold text-slate-500">Running total:</span>
+        <span className="text-[15px] font-semibold text-slate-500">
+          Running total:
+        </span>
         <div
           ref={totalRef}
           role="status"
@@ -103,5 +106,5 @@ export default function CoinTray({
         </div>
       </div>
     </div>
-  )
+  );
 }
