@@ -22,6 +22,12 @@ const INITIAL_STATE: GameState = {
   difficulty: 'easy',
 }
 
+const MODE_TITLES: Record<PlayableMode, string> = {
+  'make-amount': '🪙 Make the Amount',
+  'change-please': '🛍️ Change Please',
+  'count-coins': '🔢 Count My Coins',
+}
+
 export default function AussieCoinQuest() {
   const [state, setState] = useState<GameState>(INITIAL_STATE)
   const [progress, setProgress] = useState<Progress>(emptyProgress)
@@ -68,23 +74,11 @@ export default function AussieCoinQuest() {
   }, [])
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(160deg, #f0f9ff 0%, #faf5ff 50%, #fef9c3 100%)',
-        fontFamily: "'Segoe UI', system-ui, sans-serif",
-        paddingTop: 16,
-        paddingBottom: 40,
-      }}
-    >
+    <div className="min-h-screen bg-[linear-gradient(160deg,#f0f9ff_0%,#faf5ff_50%,#fef9c3_100%)] pb-10 pt-4 font-display">
       {state.mode === 'menu' ? (
-        <GameModeSelector
-          onSelect={handleSelect}
-          progress={progress}
-          onReset={handleReset}
-        />
+        <GameModeSelector onSelect={handleSelect} progress={progress} onReset={handleReset} />
       ) : (
-        <div style={{ maxWidth: 560, margin: '0 auto', padding: '0 8px' }}>
+        <div className="mx-auto max-w-140 px-2">
           <ScoreBoard
             score={progress.score}
             streak={progress.streak}
@@ -94,25 +88,10 @@ export default function AussieCoinQuest() {
           />
 
           {/* Mode title */}
-          <div style={{ textAlign: 'center', marginBottom: 16 }}>
-            <span
-              style={{
-                display: 'inline-block',
-                background: '#7c3aed',
-                color: '#fff',
-                borderRadius: 20,
-                padding: '6px 18px',
-                fontSize: 13,
-                fontWeight: 700,
-                letterSpacing: 0.5,
-              }}
-            >
-              {state.mode === 'make-amount'
-                ? '🪙 Make the Amount'
-                : state.mode === 'change-please'
-                ? '🛍️ Change Please'
-                : '🔢 Count My Coins'}{' '}
-              — {state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1)}
+          <div className="mb-4 text-center">
+            <span className="inline-block rounded-[20px] bg-primary px-4.5 py-1.5 text-[13px] font-bold tracking-[0.5px] text-white">
+              {MODE_TITLES[state.mode as PlayableMode]} —{' '}
+              {state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1)}
             </span>
           </div>
 

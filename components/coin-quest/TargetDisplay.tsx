@@ -24,21 +24,10 @@ export default function TargetDisplay({ targetCents, label = 'Make this amount:'
   return (
     <div
       ref={ref}
-      style={{
-        textAlign: 'center',
-        background: 'linear-gradient(135deg, #7c3aed15, #4f46e515)',
-        border: '2px solid #7c3aed40',
-        borderRadius: 20,
-        padding: '20px 24px',
-        marginBottom: 16,
-      }}
+      className="mb-4 rounded-[20px] border-2 border-primary/25 bg-linear-to-br from-primary/8 to-primary-deep/8 px-6 py-5 text-center"
     >
-      <p style={{ fontSize: 13, fontWeight: 700, color: '#7c3aed', letterSpacing: 1, marginBottom: 8 }}>
-        {label.toUpperCase()}
-      </p>
-      <div style={{ fontSize: 48, fontWeight: 900, color: '#1e293b', lineHeight: 1 }}>
-        {formatCents(targetCents)}
-      </div>
+      <p className="mb-2 text-[13px] font-bold tracking-[1px] text-primary">{label.toUpperCase()}</p>
+      <div className="text-5xl font-black leading-none text-slate-800">{formatCents(targetCents)}</div>
     </div>
   )
 }

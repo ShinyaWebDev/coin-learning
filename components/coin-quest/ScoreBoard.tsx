@@ -35,88 +35,54 @@ export default function ScoreBoard({ score, streak, bestStreak, totalAnswered, o
   const nextBadge = badgeEvery - (streak % badgeEvery)
   const showBadge = streak > 0 && streak % badgeEvery === 0
 
+  const statLabel = 'text-[11px] font-bold text-slate-400 tracking-[0.5px]'
+  const statValue = 'text-xl font-extrabold'
+
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        background: '#fff',
-        borderRadius: 16,
-        padding: '10px 16px',
-        border: '2px solid #e2e8f0',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-        marginBottom: 16,
-        flexWrap: 'wrap',
-        gap: 8,
-      }}
-    >
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 shadow-card">
       <button
+        type="button"
         onClick={onHome}
-        style={{
-          background: '#f1f5f9',
-          border: 'none',
-          borderRadius: 10,
-          padding: '6px 12px',
-          cursor: 'pointer',
-          fontSize: 18,
-          fontWeight: 700,
-        }}
+        className="cursor-pointer rounded-[10px] border-none bg-slate-100 px-3 py-1.5 text-lg font-bold"
         title="Back to menu"
       >
         🏠
       </button>
 
-      <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', letterSpacing: 0.5 }}>SCORE</div>
-          <span ref={scoreRef} style={{ fontSize: 20, fontWeight: 800, color: '#7c3aed' }}>
+      <div className="flex items-center gap-4">
+        <div className="text-center">
+          <div className={statLabel}>SCORE</div>
+          <span ref={scoreRef} className={`${statValue} text-primary`}>
             ⭐ {score}
           </span>
         </div>
 
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', letterSpacing: 0.5 }}>STREAK</div>
-          <span ref={streakRef} style={{ fontSize: 20, fontWeight: 800, color: '#f59e0b' }}>
+        <div className="text-center">
+          <div className={statLabel}>STREAK</div>
+          <span ref={streakRef} className={`${statValue} text-amber-500`}>
             🔥 {streak}
           </span>
         </div>
 
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', letterSpacing: 0.5 }}>BEST</div>
-          <span style={{ fontSize: 20, fontWeight: 800, color: '#0891b2' }}>
-            🏆 {bestStreak}
-          </span>
+        <div className="text-center">
+          <div className={statLabel}>BEST</div>
+          <span className={`${statValue} text-cyan-600`}>🏆 {bestStreak}</span>
         </div>
 
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', letterSpacing: 0.5 }}>DONE</div>
-          <span style={{ fontSize: 20, fontWeight: 800, color: '#64748b' }}>
-            ✅ {totalAnswered}
-          </span>
+        <div className="text-center">
+          <div className={statLabel}>DONE</div>
+          <span className={`${statValue} text-slate-500`}>✅ {totalAnswered}</span>
         </div>
       </div>
 
       {showBadge && (
-        <div
-          style={{
-            background: 'linear-gradient(135deg, #f59e0b, #ef4444)',
-            color: '#fff',
-            borderRadius: 12,
-            padding: '6px 12px',
-            fontWeight: 800,
-            fontSize: 13,
-            animation: 'none',
-          }}
-        >
+        <div className="rounded-xl bg-linear-to-br from-amber-500 to-red-500 px-3 py-1.5 text-[13px] font-extrabold text-white">
           🏅 {streak} streak!
         </div>
       )}
 
       {!showBadge && streak > 0 && (
-        <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 600 }}>
-          {nextBadge} more for badge!
-        </div>
+        <div className="text-xs font-semibold text-slate-400">{nextBadge} more for badge!</div>
       )}
     </div>
   )

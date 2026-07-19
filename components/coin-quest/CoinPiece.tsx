@@ -16,9 +16,9 @@ interface Props {
 }
 
 const SIZE_MAP = {
-  sm: { coin: 52, note: { w: 80, h: 40 } },
-  md: { coin: 68, note: { w: 104, h: 52 } },
-  lg: { coin: 84, note: { w: 128, h: 64 } },
+  sm: { coin: 52, note: { w: 80, h: 40 }, text: 'text-[11px]' },
+  md: { coin: 68, note: { w: 104, h: 52 }, text: 'text-[13px]' },
+  lg: { coin: 84, note: { w: 128, h: 64 }, text: 'text-[15px]' },
 }
 
 export default function CoinPiece({
@@ -68,38 +68,18 @@ export default function CoinPiece({
     }
   }
 
-  const commonStyle: React.CSSProperties = {
-    background: info.color,
-    border: `3px solid ${info.borderColor}`,
-    color: info.textColor,
-    cursor: disabled ? 'default' : 'pointer',
-    userSelect: 'none',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontWeight: 700,
-    fontFamily: 'inherit',
-    fontSize: size === 'sm' ? 11 : size === 'md' ? 13 : 15,
-    position: 'relative',
-    flexShrink: 0,
-    padding: 0,
-    boxShadow: '0 3px 6px rgba(0,0,0,0.25)',
-    transition: 'box-shadow 0.15s',
-  }
+  const shapeClass = `relative flex shrink-0 select-none items-center justify-center border-[3px] p-0 font-bold shadow-piece transition-shadow ${sz.text} ${
+    isNote ? 'rounded-lg' : 'rounded-full'
+  } ${disabled ? 'cursor-default' : 'cursor-pointer'}`
 
-  const shapeStyle: React.CSSProperties = isNote
-    ? {
-        ...commonStyle,
-        width: sz.note.w,
-        height: sz.note.h,
-        borderRadius: 8,
-      }
-    : {
-        ...commonStyle,
-        width: sz.coin,
-        height: sz.coin,
-        borderRadius: '50%',
-      }
+  // Denomination visuals are data, not design — they stay inline
+  const shapeStyle: React.CSSProperties = {
+    background: info.color,
+    borderColor: info.borderColor,
+    color: info.textColor,
+    width: isNote ? sz.note.w : sz.coin,
+    height: isNote ? sz.note.h : sz.coin,
+  }
 
   // Display-only pieces (scattered piles, reference rows) are images to a
   // screen reader, not dimmed buttons.
@@ -107,6 +87,7 @@ export default function CoinPiece({
     return (
       <div
         ref={ref as React.RefObject<HTMLDivElement>}
+        className={shapeClass}
         style={shapeStyle}
         role="img"
         aria-label={name}
@@ -122,6 +103,7 @@ export default function CoinPiece({
     <button
       type="button"
       ref={ref as React.RefObject<HTMLButtonElement>}
+      className={shapeClass}
       style={shapeStyle}
       onClick={handleClick}
       aria-label={actionLabel}
@@ -131,22 +113,7 @@ export default function CoinPiece({
       {removable && (
         <span
           aria-hidden="true"
-          style={{
-            position: 'absolute',
-            top: -8,
-            right: -8,
-            background: '#ef4444',
-            color: '#fff',
-            borderRadius: '50%',
-            width: 18,
-            height: 18,
-            fontSize: 11,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 700,
-            lineHeight: 1,
-          }}
+          className="absolute -right-2 -top-2 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-red-500 text-[11px] font-bold leading-none text-white"
         >
           ×
         </span>

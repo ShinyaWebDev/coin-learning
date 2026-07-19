@@ -28,18 +28,21 @@ export default function MakeTheAmount({ difficulty, onCorrect, onWrong, denomSta
   const runningTotal = selectedCoins.reduce((sum, c) => sum + c.denom, 0)
   const availableDenoms = difficulty === 'easy' ? EASY_DENOMS : ALL_DENOMS
 
-  const handleAdd = useCallback((denom: Denomination) => {
-    if (checked) return
-    setSelectedCoins((prev) => [
-      ...prev,
-      { id: `coin-${++instanceCounter}`, denom },
-    ])
-  }, [checked])
+  const handleAdd = useCallback(
+    (denom: Denomination) => {
+      if (checked) return
+      setSelectedCoins((prev) => [...prev, { id: `coin-${++instanceCounter}`, denom }])
+    },
+    [checked]
+  )
 
-  const handleRemove = useCallback((id: string) => {
-    if (checked) return
-    setSelectedCoins((prev) => prev.filter((c) => c.id !== id))
-  }, [checked])
+  const handleRemove = useCallback(
+    (id: string) => {
+      if (checked) return
+      setSelectedCoins((prev) => prev.filter((c) => c.id !== id))
+    },
+    [checked]
+  )
 
   function handleCheck() {
     if (checked) return
@@ -78,24 +81,15 @@ export default function MakeTheAmount({ difficulty, onCorrect, onWrong, denomSta
     setShowAnswer(false)
   }
 
+  const secondaryBtn =
+    'flex-1 cursor-pointer rounded-[14px] border-2 border-slate-200 bg-slate-50 p-3.5 text-[15px] font-bold text-slate-500'
+
   return (
-    <div style={{ maxWidth: 520, margin: '0 auto', padding: '0 16px' }}>
+    <div className="mx-auto max-w-130 px-4">
       <TargetDisplay targetCents={targetCents} label="Make this amount:" />
 
       {showAnswer && (
-        <div
-          style={{
-            background: '#eff6ff',
-            border: '2px solid #bfdbfe',
-            borderRadius: 14,
-            padding: '12px 16px',
-            marginBottom: 14,
-            fontSize: 14,
-            fontWeight: 600,
-            color: '#1d4ed8',
-            textAlign: 'center',
-          }}
-        >
+        <div className="mb-3.5 rounded-[14px] border-2 border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-semibold text-blue-700">
           💡 One way to make {formatCents(targetCents)}:{' '}
           <strong>
             {makeChangeBreakdown(targetCents, availableDenoms)
@@ -114,73 +108,35 @@ export default function MakeTheAmount({ difficulty, onCorrect, onWrong, denomSta
         targetCents={targetCents}
       />
 
-      <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+      <div className="mt-4 flex gap-2.5">
         <button
+          type="button"
           onClick={() => {
             setSelectedCoins([])
             setChecked(false)
           }}
-          style={{
-            flex: 1,
-            padding: '14px',
-            borderRadius: 14,
-            border: '2px solid #e2e8f0',
-            background: '#f8fafc',
-            fontWeight: 700,
-            fontSize: 15,
-            cursor: 'pointer',
-            color: '#64748b',
-          }}
+          className={secondaryBtn}
         >
           🗑️ Clear
         </button>
         <button
+          type="button"
           onClick={handleCheck}
           disabled={selectedCoins.length === 0 || checked}
-          style={{
-            flex: 2,
-            padding: '14px',
-            borderRadius: 14,
-            border: 'none',
-            background:
-              selectedCoins.length === 0 || checked
-                ? '#e2e8f0'
-                : 'linear-gradient(135deg, #7c3aed, #4f46e5)',
-            color: selectedCoins.length === 0 || checked ? '#94a3b8' : '#fff',
-            fontWeight: 800,
-            fontSize: 16,
-            cursor: selectedCoins.length === 0 || checked ? 'not-allowed' : 'pointer',
-            boxShadow:
-              selectedCoins.length === 0 || checked
-                ? 'none'
-                : '0 4px 14px rgba(124,58,237,0.35)',
-          }}
+          className={`flex-2 rounded-[14px] border-none p-3.5 text-base font-extrabold ${
+            selectedCoins.length === 0 || checked
+              ? 'cursor-not-allowed bg-slate-200 text-slate-400'
+              : 'cursor-pointer bg-linear-to-br from-primary to-primary-deep text-white shadow-cta'
+          }`}
         >
           ✅ Check Answer
         </button>
-        <button
-          onClick={nextQuestion}
-          style={{
-            flex: 1,
-            padding: '14px',
-            borderRadius: 14,
-            border: '2px solid #e2e8f0',
-            background: '#f8fafc',
-            fontWeight: 700,
-            fontSize: 15,
-            cursor: 'pointer',
-            color: '#64748b',
-          }}
-        >
+        <button type="button" onClick={nextQuestion} className={secondaryBtn}>
           ⏭️ Skip
         </button>
       </div>
 
-      <FeedbackAnimation
-        type={feedback}
-        message={feedbackMsg}
-        onDone={handleFeedbackDone}
-      />
+      <FeedbackAnimation type={feedback} message={feedbackMsg} onDone={handleFeedbackDone} />
     </div>
   )
 }

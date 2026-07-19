@@ -70,23 +70,12 @@ export default function CountMyCoins({ difficulty, onCorrect, onWrong, denomStat
   }
 
   return (
-    <div style={{ maxWidth: 520, margin: '0 auto', padding: '0 16px' }}>
-      <div
-        style={{
-          textAlign: 'center',
-          background: 'linear-gradient(135deg, #7c3aed15, #4f46e515)',
-          border: '2px solid #7c3aed40',
-          borderRadius: 20,
-          padding: '16px 24px',
-          marginBottom: 16,
-        }}
-      >
-        <p style={{ fontSize: 13, fontWeight: 700, color: '#7c3aed', letterSpacing: 1 }}>
+    <div className="mx-auto max-w-130 px-4">
+      <div className="mb-4 rounded-[20px] border-2 border-primary/25 bg-linear-to-br from-primary/8 to-primary-deep/8 px-6 py-4 text-center">
+        <p className="text-[13px] font-bold tracking-[1px] text-primary">
           COUNT ALL THE COINS &amp; NOTES BELOW
         </p>
-        <p style={{ fontSize: 14, color: '#64748b', marginTop: 4 }}>
-          What is the total value?
-        </p>
+        <p className="mt-1 text-sm text-slate-500">What is the total value?</p>
       </div>
 
       {/* Scattered pile */}
@@ -96,23 +85,13 @@ export default function CountMyCoins({ difficulty, onCorrect, onWrong, denomStat
         aria-label={`A pile of ${coins.length} pieces: ${coins
           .map((c) => denomName(c.denom))
           .join(', ')}`}
-        style={{
-          position: 'relative',
-          width: '100%',
-          paddingBottom: '55%',
-          background: '#f8fafc',
-          borderRadius: 20,
-          border: '2px solid #e2e8f0',
-          marginBottom: 16,
-          overflow: 'hidden',
-        }}
+        className="relative mb-4 w-full overflow-hidden rounded-[20px] border-2 border-slate-200 bg-slate-50 pb-[55%]"
       >
         {coins.map((coin) => (
           <div
             key={coin.id}
-            className="scatter-coin"
+            className="scatter-coin absolute"
             style={{
-              position: 'absolute',
               left: `${coin.x}%`,
               top: `${coin.y}%`,
               transform: `translate(-50%, -50%) rotate(${coin.rotation}deg)`,
@@ -124,87 +103,44 @@ export default function CountMyCoins({ difficulty, onCorrect, onWrong, denomStat
       </div>
 
       {showAnswer && (
-        <div
-          style={{
-            background: '#eff6ff',
-            border: '2px solid #bfdbfe',
-            borderRadius: 14,
-            padding: '12px 16px',
-            marginBottom: 14,
-            fontSize: 14,
-            fontWeight: 600,
-            color: '#1d4ed8',
-          }}
-        >
-          <p style={{ fontWeight: 800, marginBottom: 6 }}>💡 Let&apos;s count it together:</p>
+        <div className="mb-3.5 rounded-[14px] border-2 border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700">
+          <p className="mb-1.5 font-extrabold">💡 Let&apos;s count it together:</p>
           {groupDenoms(coins.map((c) => c.denom)).map(({ denom, count, subtotal }) => (
-            <div key={denom} style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div key={denom} className="flex justify-between">
               <span>
                 {count} × {DENOM_MAP.get(denom)?.label}
               </span>
               <span>{formatCents(subtotal)}</span>
             </div>
           ))}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              borderTop: '2px solid #bfdbfe',
-              marginTop: 6,
-              paddingTop: 6,
-              fontWeight: 800,
-            }}
-          >
+          <div className="mt-1.5 flex justify-between border-t-2 border-blue-200 pt-1.5 font-extrabold">
             <span>Total</span>
             <span>{formatCents(total)}</span>
           </div>
         </div>
       )}
 
-      <div style={{ marginBottom: 12 }}>
-        <MoneyKeypad
-          onValue={setKeypadCents}
-          disabled={checked}
-          resetSignal={resetSignal}
-        />
+      <div className="mb-3">
+        <MoneyKeypad onValue={setKeypadCents} disabled={checked} resetSignal={resetSignal} />
       </div>
 
-      <div style={{ display: 'flex', gap: 10 }}>
+      <div className="flex gap-2.5">
         <button
+          type="button"
           onClick={handleCheck}
           disabled={keypadCents === 0 || checked}
-          style={{
-            flex: 2,
-            padding: '14px',
-            borderRadius: 14,
-            border: 'none',
-            background:
-              keypadCents === 0 || checked
-                ? '#e2e8f0'
-                : 'linear-gradient(135deg, #7c3aed, #4f46e5)',
-            color: keypadCents === 0 || checked ? '#94a3b8' : '#fff',
-            fontWeight: 800,
-            fontSize: 16,
-            cursor: keypadCents === 0 || checked ? 'not-allowed' : 'pointer',
-            boxShadow:
-              keypadCents === 0 || checked ? 'none' : '0 4px 14px rgba(124,58,237,0.35)',
-          }}
+          className={`flex-2 rounded-[14px] border-none p-3.5 text-base font-extrabold ${
+            keypadCents === 0 || checked
+              ? 'cursor-not-allowed bg-slate-200 text-slate-400'
+              : 'cursor-pointer bg-linear-to-br from-primary to-primary-deep text-white shadow-cta'
+          }`}
         >
           ✅ Check Answer
         </button>
         <button
+          type="button"
           onClick={nextQuestion}
-          style={{
-            flex: 1,
-            padding: '14px',
-            borderRadius: 14,
-            border: '2px solid #e2e8f0',
-            background: '#f8fafc',
-            fontWeight: 700,
-            fontSize: 15,
-            cursor: 'pointer',
-            color: '#64748b',
-          }}
+          className="flex-1 cursor-pointer rounded-[14px] border-2 border-slate-200 bg-slate-50 p-3.5 text-[15px] font-bold text-slate-500"
         >
           ⏭️ Skip
         </button>

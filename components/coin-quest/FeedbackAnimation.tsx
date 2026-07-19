@@ -22,11 +22,7 @@ export default function FeedbackAnimation({ type, message, onDone }: Props) {
     if (type === 'correct') {
       const tl = gsap.timeline({ onComplete: onDone })
 
-      tl.fromTo(
-        overlayRef.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.2 }
-      )
+      tl.fromTo(overlayRef.current, { opacity: 0 }, { opacity: 1, duration: 0.2 })
       tl.fromTo(
         msgRef.current,
         { scale: 0.4, opacity: 0 },
@@ -68,11 +64,7 @@ export default function FeedbackAnimation({ type, message, onDone }: Props) {
 
     if (type === 'wrong') {
       const tl = gsap.timeline({ onComplete: onDone })
-      tl.fromTo(
-        overlayRef.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.15 }
-      )
+      tl.fromTo(overlayRef.current, { opacity: 0 }, { opacity: 1, duration: 0.15 })
       tl.fromTo(
         msgRef.current,
         { scale: 0.7, opacity: 0 },
@@ -98,33 +90,16 @@ export default function FeedbackAnimation({ type, message, onDone }: Props) {
       ref={overlayRef}
       role="status"
       aria-live="assertive"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: type === 'correct' ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
-        zIndex: 50,
-        pointerEvents: 'none',
-        opacity: 0,
-      }}
+      className={`pointer-events-none fixed inset-0 z-50 flex items-center justify-center opacity-0 ${
+        type === 'correct' ? 'bg-emerald-500/15' : 'bg-red-500/15'
+      }`}
     >
-      <div ref={particlesRef} style={{ position: 'absolute', inset: 0, overflow: 'hidden' }} />
+      <div ref={particlesRef} className="absolute inset-0 overflow-hidden" />
       <div
         ref={msgRef}
-        style={{
-          background: type === 'correct' ? '#10b981' : '#ef4444',
-          color: '#fff',
-          borderRadius: 24,
-          padding: '24px 40px',
-          fontSize: 26,
-          fontWeight: 900,
-          textAlign: 'center',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.2)',
-          opacity: 0,
-          maxWidth: 320,
-        }}
+        className={`max-w-80 rounded-3xl px-10 py-6 text-center text-[26px] font-black text-white opacity-0 shadow-[0_8px_32px_rgba(0,0,0,0.2)] ${
+          type === 'correct' ? 'bg-emerald-500' : 'bg-red-500'
+        }`}
       >
         {type === 'correct' ? '🎉 ' : '😅 '}
         {message || (type === 'correct' ? 'Correct! Ripper!' : 'Not quite — try again!')}

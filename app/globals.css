@@ -12,6 +12,17 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Design tokens shared across the app */
+@theme {
+  --color-primary: #7c3aed;
+  --color-primary-deep: #4f46e5;
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 6px 16px rgba(0, 0, 0, 0.12);
+  --shadow-cta: 0 4px 14px rgba(124, 58, 237, 0.35);
+  --shadow-piece: 0 3px 6px rgba(0, 0, 0, 0.25);
+  --font-display: 'Segoe UI', system-ui, sans-serif;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;

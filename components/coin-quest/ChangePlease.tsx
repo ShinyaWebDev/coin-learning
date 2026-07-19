@@ -75,7 +75,7 @@ export default function ChangePlease({ difficulty, onCorrect, onWrong }: Props) 
   const hasAnswer = inputMode === 'keypad' ? keypadCents > 0 : selectedCoins.length > 0
 
   return (
-    <div style={{ maxWidth: 520, margin: '0 auto', padding: '0 16px' }}>
+    <div className="mx-auto max-w-130 px-4">
       <WordProblem
         text={problem.text}
         hint={problem.hint}
@@ -84,24 +84,18 @@ export default function ChangePlease({ difficulty, onCorrect, onWrong }: Props) 
       />
 
       {/* Input mode toggle */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+      <div className="mb-3.5 flex gap-2">
         {(['keypad', 'coins'] as InputMode[]).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setInputMode(m)}
             aria-pressed={inputMode === m}
-            style={{
-              flex: 1,
-              padding: '10px',
-              borderRadius: 12,
-              border: '2px solid ' + (inputMode === m ? '#7c3aed' : '#e2e8f0'),
-              background: inputMode === m ? '#7c3aed10' : '#f8fafc',
-              fontWeight: 700,
-              fontSize: 14,
-              cursor: 'pointer',
-              color: inputMode === m ? '#7c3aed' : '#64748b',
-            }}
+            className={`flex-1 cursor-pointer rounded-xl border-2 p-2.5 text-sm font-bold ${
+              inputMode === m
+                ? 'border-primary bg-primary/6 text-primary'
+                : 'border-slate-200 bg-slate-50 text-slate-500'
+            }`}
           >
             {m === 'keypad' ? '🔢 Number pad' : '🪙 Build with coins'}
           </button>
@@ -109,12 +103,8 @@ export default function ChangePlease({ difficulty, onCorrect, onWrong }: Props) 
       </div>
 
       {inputMode === 'keypad' ? (
-        <div style={{ marginBottom: 14 }}>
-          <MoneyKeypad
-            onValue={setKeypadCents}
-            disabled={checked}
-            resetSignal={resetSignal}
-          />
+        <div className="mb-3.5">
+          <MoneyKeypad onValue={setKeypadCents} disabled={checked} resetSignal={resetSignal} />
         </div>
       ) : (
         <CoinTray
@@ -133,55 +123,33 @@ export default function ChangePlease({ difficulty, onCorrect, onWrong }: Props) 
         />
       )}
 
-      <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+      <div className="mt-3 flex gap-2.5">
         <button
+          type="button"
           onClick={() => setShowHint(true)}
           disabled={showHint}
-          style={{
-            flex: 1,
-            padding: '14px',
-            borderRadius: 14,
-            border: '2px solid #e2e8f0',
-            background: '#fffbeb',
-            fontWeight: 700,
-            fontSize: 14,
-            cursor: showHint ? 'not-allowed' : 'pointer',
-            color: '#92400e',
-          }}
+          className={`flex-1 rounded-[14px] border-2 border-slate-200 bg-amber-50 p-3.5 text-sm font-bold text-amber-800 ${
+            showHint ? 'cursor-not-allowed' : 'cursor-pointer'
+          }`}
         >
           💡 Hint
         </button>
         <button
+          type="button"
           onClick={handleCheck}
           disabled={checked || !hasAnswer}
-          style={{
-            flex: 2,
-            padding: '14px',
-            borderRadius: 14,
-            border: 'none',
-            background: checked || !hasAnswer ? '#e2e8f0' : 'linear-gradient(135deg, #7c3aed, #4f46e5)',
-            color: checked || !hasAnswer ? '#94a3b8' : '#fff',
-            fontWeight: 800,
-            fontSize: 16,
-            cursor: checked || !hasAnswer ? 'not-allowed' : 'pointer',
-            boxShadow: checked || !hasAnswer ? 'none' : '0 4px 14px rgba(124,58,237,0.35)',
-          }}
+          className={`flex-2 rounded-[14px] border-none p-3.5 text-base font-extrabold ${
+            checked || !hasAnswer
+              ? 'cursor-not-allowed bg-slate-200 text-slate-400'
+              : 'cursor-pointer bg-linear-to-br from-primary to-primary-deep text-white shadow-cta'
+          }`}
         >
           ✅ Check Answer
         </button>
         <button
+          type="button"
           onClick={nextQuestion}
-          style={{
-            flex: 1,
-            padding: '14px',
-            borderRadius: 14,
-            border: '2px solid #e2e8f0',
-            background: '#f8fafc',
-            fontWeight: 700,
-            fontSize: 14,
-            cursor: 'pointer',
-            color: '#64748b',
-          }}
+          className="flex-1 cursor-pointer rounded-[14px] border-2 border-slate-200 bg-slate-50 p-3.5 text-sm font-bold text-slate-500"
         >
           ⏭️ Skip
         </button>

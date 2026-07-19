@@ -1,18 +1,18 @@
-"use client";
+'use client'
 
-import { useRef, useEffect } from "react";
-import gsap from "gsap";
-import CoinPiece from "./CoinPiece";
-import { DENOMS, formatCents } from "./constants";
-import type { Denomination, CoinInstance } from "./types";
+import { useRef, useEffect } from 'react'
+import gsap from 'gsap'
+import CoinPiece from './CoinPiece'
+import { DENOMS, formatCents } from './constants'
+import type { Denomination, CoinInstance } from './types'
 
 interface Props {
-  availableDenoms: Denomination[];
-  selectedCoins: CoinInstance[];
-  onAdd: (denom: Denomination) => void;
-  onRemove: (id: string) => void;
-  runningTotal: number;
-  targetCents: number;
+  availableDenoms: Denomination[]
+  selectedCoins: CoinInstance[]
+  onAdd: (denom: Denomination) => void
+  onRemove: (id: string) => void
+  runningTotal: number
+  targetCents: number
 }
 
 export default function CoinTray({
@@ -23,60 +23,37 @@ export default function CoinTray({
   runningTotal,
   targetCents,
 }: Props) {
-  const totalRef = useRef<HTMLDivElement>(null);
-  const prevTotal = useRef(runningTotal);
+  const totalRef = useRef<HTMLDivElement>(null)
+  const prevTotal = useRef(runningTotal)
 
   useEffect(() => {
-    if (!totalRef.current || prevTotal.current === runningTotal) return;
+    if (!totalRef.current || prevTotal.current === runningTotal) return
     gsap.fromTo(
       totalRef.current,
       {
         scale: 1.3,
-        color: runningTotal === targetCents ? "#16a34a" : "#2563eb",
+        color: runningTotal === targetCents ? '#16a34a' : '#2563eb',
       },
       {
         scale: 1,
-        color: "#1e293b",
+        color: '#1e293b',
         duration: 0.4,
-        ease: "elastic.out(1, 0.5)",
-      },
-    );
-    prevTotal.current = runningTotal;
-  }, [runningTotal, targetCents]);
+        ease: 'elastic.out(1, 0.5)',
+      }
+    )
+    prevTotal.current = runningTotal
+  }, [runningTotal, targetCents])
 
-  const denomsToShow = DENOMS.filter((d) =>
-    availableDenoms.includes(d.valueCents as Denomination),
-  );
+  const denomsToShow = DENOMS.filter((d) => availableDenoms.includes(d.valueCents as Denomination))
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="flex flex-col gap-4">
       {/* Available coins to pick */}
-      <div
-        style={{
-          background: "#f1f5f9",
-          borderRadius: 16,
-          padding: "12px 16px",
-          border: "2px solid #e2e8f0",
-        }}
-      >
-        <p
-          style={{
-            fontSize: 13,
-            color: "#64748b",
-            marginBottom: 10,
-            fontWeight: 600,
-          }}
-        >
+      <div className="rounded-2xl border-2 border-slate-200 bg-slate-100 px-4 py-3">
+        <p className="mb-2.5 text-[13px] font-semibold text-slate-500">
           TAP A COIN OR NOTE TO ADD IT ↓
         </p>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 10,
-            justifyContent: "center",
-          }}
-        >
+        <div className="flex flex-wrap justify-center gap-2.5">
           {denomsToShow.map((d) => (
             <CoinPiece
               key={d.valueCents}
@@ -90,37 +67,13 @@ export default function CoinTray({
       </div>
 
       {/* Selected coins tray */}
-      <div
-        style={{
-          background: "#fff",
-          borderRadius: 16,
-          padding: "12px 16px",
-          border: "2px dashed #94a3b8",
-          minHeight: 90,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 13,
-            color: "#64748b",
-            marginBottom: 10,
-            fontWeight: 600,
-          }}
-        >
+      <div className="min-h-22.5 rounded-2xl border-2 border-dashed border-slate-400 bg-white px-4 py-3">
+        <p className="mb-2.5 text-[13px] font-semibold text-slate-500">
           YOUR SELECTION — TAP TO REMOVE
         </p>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 8,
-            justifyContent: "center",
-          }}
-        >
+        <div className="flex flex-wrap justify-center gap-2">
           {selectedCoins.length === 0 ? (
-            <span style={{ color: "#cbd5e1", fontSize: 14 }}>
-              Nothing added yet…
-            </span>
+            <span className="text-sm text-slate-300">Nothing added yet…</span>
           ) : (
             selectedCoins.map((coin) => (
               <CoinPiece
@@ -137,33 +90,18 @@ export default function CoinTray({
       </div>
 
       {/* Running total */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          background: "#f8fafc",
-          borderRadius: 12,
-          padding: "10px 16px",
-          border: "2px solid #e2e8f0",
-        }}
-      >
-        <span style={{ fontWeight: 600, color: "#64748b", fontSize: 15 }}>
-          Running total:
-        </span>
+      <div className="flex items-center justify-between rounded-xl border-2 border-slate-200 bg-slate-50 px-4 py-2.5">
+        <span className="text-[15px] font-semibold text-slate-500">Running total:</span>
         <div
           ref={totalRef}
           role="status"
           aria-live="polite"
           aria-label={`Running total: ${formatCents(runningTotal)}`}
-          style={{ fontWeight: 800, fontSize: 22, color: "#1e293b" }}
+          className="text-[22px] font-extrabold text-slate-800"
         >
           {formatCents(runningTotal)}
         </div>
-        {/* <span style={{ fontWeight: 600, color: '#64748b', fontSize: 15 }}>
-          Target: {formatCents(targetCents)}
-        </span> */}
       </div>
     </div>
-  );
+  )
 }

@@ -60,25 +60,9 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
 
   const display = digits === '' ? '—' : formatCents(cents)
 
-  const btnBase: React.CSSProperties = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 16,
-    border: '2px solid #e2e8f0',
-    fontSize: 24,
-    fontWeight: 700,
-    fontFamily: 'inherit',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    userSelect: 'none',
-    background: disabled ? '#f1f5f9' : '#fff',
-    color: disabled ? '#94a3b8' : '#1e293b',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.07)',
-    transition: 'background 0.1s, transform 0.08s',
-    aspectRatio: '1',
-    width: '100%',
-    minHeight: 64,
-  }
+  const btnBase = `flex aspect-square min-h-16 w-full items-center justify-center rounded-2xl border-2 border-slate-200 text-2xl font-bold shadow-[0_2px_6px_rgba(0,0,0,0.07)] transition-[background,transform] duration-100 ${
+    disabled ? 'cursor-not-allowed bg-slate-100 text-slate-400' : 'cursor-pointer bg-white text-slate-800'
+  }`
 
   const KEYS = [
     ['7', '8', '9'],
@@ -88,39 +72,29 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
   ]
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div className="flex flex-col gap-2.5">
       {/* Display */}
       <div
         ref={displayRef}
-        style={{
-          background: digits === '' ? '#f8fafc' : '#fff',
-          border: '2px solid ' + (digits === '' ? '#e2e8f0' : '#7c3aed'),
-          borderRadius: 16,
-          padding: '14px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 8,
-        }}
+        className={`flex items-center justify-between gap-2 rounded-2xl border-2 px-5 py-3.5 ${
+          digits === '' ? 'border-slate-200 bg-slate-50' : 'border-primary bg-white'
+        }`}
       >
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#94a3b8' }}>YOUR ANSWER</span>
+        <span className="text-[13px] font-bold text-slate-400">YOUR ANSWER</span>
         <span
           role="status"
           aria-live="polite"
           aria-label={digits === '' ? 'No answer entered' : `Your answer: ${display}`}
-          style={{
-            fontSize: 32,
-            fontWeight: 900,
-            color: digits === '' ? '#cbd5e1' : '#1e293b',
-            letterSpacing: -1,
-          }}
+          className={`text-[32px] font-black tracking-[-1px] ${
+            digits === '' ? 'text-slate-300' : 'text-slate-800'
+          }`}
         >
           {display}
         </span>
       </div>
 
       {/* Numpad grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+      <div className="grid grid-cols-3 gap-2">
         {KEYS.flat().map((key) => {
           if (key === 'clear') {
             return (
@@ -130,7 +104,7 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
                 onClick={pressClear}
                 disabled={disabled}
                 aria-label="Clear answer"
-                style={{ ...btnBase, background: disabled ? '#f1f5f9' : '#fef9c3', color: '#92400e', fontSize: 18 }}
+                className={`${btnBase} text-lg ${disabled ? '' : 'bg-yellow-100! text-amber-800!'}`}
               >
                 CLR
               </button>
@@ -144,7 +118,7 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
                 onClick={pressBackspace}
                 disabled={disabled}
                 aria-label="Delete last digit"
-                style={{ ...btnBase, background: disabled ? '#f1f5f9' : '#fee2e2', color: '#b91c1c', fontSize: 22 }}
+                className={`${btnBase} text-[22px] ${disabled ? '' : 'bg-red-100! text-red-700!'}`}
               >
                 ⌫
               </button>
@@ -156,7 +130,7 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
               type="button"
               onClick={() => pressDigit(key)}
               disabled={disabled}
-              style={btnBase}
+              className={btnBase}
             >
               {key}
             </button>
@@ -164,8 +138,9 @@ export default function MoneyKeypad({ onValue, disabled = false, resetSignal }: 
         })}
       </div>
 
-      <p style={{ fontSize: 12, color: '#94a3b8', textAlign: 'center', margin: 0 }}>
-        Tap digits — they fill in from the right&nbsp;&nbsp;·&nbsp;&nbsp;e.g. 1 → 5 → 0 = <strong>$1.50</strong>
+      <p className="m-0 text-center text-xs text-slate-400">
+        Tap digits — they fill in from the right&nbsp;&nbsp;·&nbsp;&nbsp;e.g. 1 → 5 → 0 ={' '}
+        <strong>$1.50</strong>
       </p>
     </div>
   )

@@ -21,60 +21,23 @@ export default function WordProblem({ text, hint, showHint, relevantCoins }: Pro
   }, [text])
 
   return (
-    <div ref={ref} style={{ marginBottom: 16 }}>
-      <div
-        style={{
-          background: '#fffbeb',
-          border: '2px solid #fde68a',
-          borderRadius: 20,
-          padding: '20px 24px',
-          fontSize: 17,
-          fontWeight: 600,
-          color: '#1e293b',
-          lineHeight: 1.6,
-          marginBottom: 12,
-        }}
-      >
+    <div ref={ref} className="mb-4">
+      <div className="mb-3 rounded-[20px] border-2 border-amber-200 bg-amber-50 px-6 py-5 text-[17px] font-semibold leading-relaxed text-slate-800">
         📖 {text}
       </div>
 
       {/* Visual coin reference */}
-      <div
-        style={{
-          background: '#f8fafc',
-          borderRadius: 14,
-          padding: '12px 16px',
-          marginBottom: 10,
-        }}
-      >
-        <p style={{ fontSize: 12, color: '#94a3b8', fontWeight: 700, marginBottom: 8 }}>
-          AVAILABLE COINS &amp; NOTES
-        </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <div className="mb-2.5 rounded-[14px] bg-slate-50 px-4 py-3">
+        <p className="mb-2 text-xs font-bold text-slate-400">AVAILABLE COINS &amp; NOTES</p>
+        <div className="flex flex-wrap gap-2">
           {relevantCoins.map((d) => (
-            <CoinPiece
-              key={d}
-              denom={d}
-              size="sm"
-              animate={false}
-              disabled
-            />
+            <CoinPiece key={d} denom={d} size="sm" animate={false} disabled />
           ))}
         </div>
       </div>
 
       {showHint && (
-        <div
-          style={{
-            background: '#eff6ff',
-            border: '2px solid #bfdbfe',
-            borderRadius: 14,
-            padding: '12px 16px',
-            fontSize: 14,
-            color: '#1d4ed8',
-            fontWeight: 600,
-          }}
-        >
+        <div className="rounded-[14px] border-2 border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700">
           💡 Hint: {hint}
         </div>
       )}
